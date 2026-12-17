@@ -16,6 +16,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
+      # Keep both listeners private. Publish them via your existing Nginx only.
       - "127.0.0.1:7861:7861"
       - "127.0.0.1:7862:7862"
     volumes:
