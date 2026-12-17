@@ -1,8 +1,14 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-if [ -f .env ]; then echo ".env already exists; refusing to overwrite it." >&2; exit 1; fi
-command -v openssl >/dev/null 2>&1 || { echo "openssl is required." >&2; exit 1; }
+if [ -f .env ]; then
+  echo ".env already exists; refusing to overwrite it." >&2
+  exit 1
+fi
+if ! command -v openssl >/dev/null 2>&1; then
+  echo "openssl is required." >&2
+  exit 1
+fi
 printf 'New API internal URL [http://new-api:3000]: '
 read upstream
 upstream=${upstream:-http://new-api:3000}
@@ -18,4 +24,5 @@ AUDIT_MAX_BODY_BYTES=67108864
 AUDIT_MAX_ACTIVE_CAPTURES=4
 ENV
 chmod 600 .env
-echo "Created .env; keep .env and data/ private and back up the encryption key separately."
+echo "Created .env with separate admin/plugin secrets and AES-256 key (mode 0600)."
+echo "Keep .env and data/ private. Back up the encryption key separately: without it, payloads cannot be decrypted."

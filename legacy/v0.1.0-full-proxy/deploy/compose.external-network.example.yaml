@@ -1,8 +1,16 @@
+# Optional: use this override when New API is in another Docker Compose stack
+# and its container port is not published on the host.
+#
+# 1. Find the existing network: docker network ls
+# 2. Set NEWAPI_DOCKER_NETWORK in .env to that exact network name.
+# 3. Start with:
+#    docker compose -f compose.yaml -f deploy/compose.external-network.example.yaml up -d --build
 services:
   request-audit:
     networks:
       - default
       - newapi_gateway
+
 networks:
   newapi_gateway:
     external: true
