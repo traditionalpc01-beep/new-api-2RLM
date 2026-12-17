@@ -1,0 +1,11 @@
+.env
+.env.simple
+.env.*.local
+data/
+data-simple/
+*.bin
+*.test
+*.out
+/request-audit
+/dist/
+/node_modules/
