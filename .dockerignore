@@ -1,0 +1,9 @@
+.git
+.env
+.env.simple
+data
+data-simple
+legacy
+*.zip
+*.bin
+*.test
