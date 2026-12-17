@@ -1,19 +1,61 @@
 # Request Audit
 
-私人 New API 请求审计项目。
+面向 New API 的独立请求审计服务。项目采用 **New API JS 插件 + 独立 Go 接收服务** 的方式，不修改 New API 本体。
 
-## 版本
+## 版本规划
 
-- **v0.2.0**：简洁插件版。通过 New API 请求处理插件的六类 Hook 采集可用事件，并发送到独立审计服务。
-- **v0.1.0**：完整透明代理版，保留在 `legacy/v0.1.0-full-proxy/`。
+- **0.2.0（当前主线）**：插件优先方案。通过 New API 的 Hook 上报可获得的请求阶段与 Report 元数据，服务端加密保存事件，并提供基础查询界面。
+- **0.1.0（历史方案）**：透明 HTTP 代理方案。旧版配置样例、部署说明和插件定义暂存于 `legacy/v0.1.0-full-proxy/`。
 
-## 当前仓库初始化
+> 注意：当前仓库中的 0.1.0 目录尚未包含完整透明代理 Go 实现源码，不能据此目录直接构建旧版代理。该历史版本的源码归档需要补齐后再创建正式的 v0.1.0 tag。
 
-本仓库由用户提供的现有 GitHub 仓库初始化。项目发布文件将按版本提交；请勿将真实密钥、生产请求日志或 .env 文件提交到仓库。
+## 0.2.0 能力范围
 
-## 安全说明
+- 支持 New API 插件的 ingress、request、outbound、egress、reply、report 等 Hook 事件（具体可用字段以 New API 插件运行时为准）。
+- 插件通过独立 Plugin Token 上报事件；管理 API 使用独立 Admin Token。
+- 事件数据使用 AES-256-GCM 加密后落盘。
+- 基础事件列表、事件详情与基于新凭证的请求重放接口。
+- Docker Compose 部署，默认仅绑定本机回环地址。
 
-插件接口不暴露原始客户端 HTTP Headers；Report 响应受 New API 插件接口限制。需要完整原始 HTTP 头和完整 SSE 归档时，请使用历史透明代理方案。阶段 Hook / reply 不一定具有统一 requestId。
+### 已知边界
+
+- JS 插件无法读取完整原始客户端 HTTP Headers；不能替代透明代理进行原始 HTTP 报文归档。
+- report 的响应数据存在接口层大小限制；不能承诺无限长度 SSE 完整归档。
+- 不同 Hook 阶段和 reply 不保证具有统一 requestId。
+- WebSocket 双向帧不在当前版本完整采集范围内。
+- 插件上报应采用 best-effort 方式，不应阻断 New API 正常请求。
+
+## 快速开始
+
+```bash
+cp .env.example .env
+# 根据部署环境设置独立的 Admin Token、Plugin Token、32 字节 Base64 加密密钥和 New API 内网地址
+docker compose up -d --build
+```
+
+访问 `http://127.0.0.1:7862/`。管理 API 使用 `Authorization: Bearer <AUDIT_ADMIN_TOKEN>`；插件上报使用 `Authorization: Bearer <AUDIT_PLUGIN_TOKEN>`。
+
+生成 32 字节 Base64 加密密钥示例：
+
+```bash
+openssl rand -base64 32
+```
+
+## 本地开发
+
+```bash
+go test ./...
+go vet ./...
+go build ./cmd/server
+node --check plugin/request-audit.js
+```
+
+## 安全
+
+- 不要提交真实 `.env`、API Key、生产请求内容或审计数据。
+- 备份加密数据时，必须单独备份 `AUDIT_ENCRYPTION_KEY`；丢失密钥后历史事件无法解密。
+- 管理界面应额外放在 VPN、IP 白名单或受控反向代理之后。
+- 重放请求会真实调用上游模型并可能产生费用；务必输入新的凭证，不要复用历史凭证。
 
 ## License
 
