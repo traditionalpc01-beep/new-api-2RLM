@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Restored the complete 0.1.0 source under `legacy/v0.1.0-full-proxy/`: `cmd/server`, `internal/store`, `internal/web`, the Go tests, the original README and the deployment examples.
+
 ## 0.2.0 — Plugin-first simplified release
 
 - Added New API JS hooks: ingress, request, outbound, egress, reply and report.

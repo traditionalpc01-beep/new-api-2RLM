@@ -17,8 +17,8 @@
 
 - [x] Local legacy source tree exists under `legacy/v0.1.0-full-proxy/`.
 - [x] Local legacy Go tests pass.
-- [ ] Commit every legacy source file to GitHub (the current remote legacy directory is incomplete).
-- [ ] Run legacy Docker build and proxy/SSE integration tests.
+- [x] Commit every legacy source file to GitHub (`cmd/server`, `internal/store`, `internal/web`, the tests, the original README and the deployment examples were restored from the 0.1.0 source bundle).
+- [ ] Run legacy Go build/vet/test and the Docker build and proxy/SSE integration tests on a Docker-enabled host.
 - [ ] Tag the legacy snapshot as `v0.1.0` after remote source verification.
 
 ## Operational safety
