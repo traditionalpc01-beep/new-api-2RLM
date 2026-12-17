@@ -1,0 +1,32 @@
+services:
+  request-audit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: private/request-audit:0.2.0
+    container_name: request-audit
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      AUDIT_DATA_DIR: /data
+      AUDIT_ADMIN_LISTEN: ":7862"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:7862:7862"
+    volumes:
+      - ./data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid,nodev
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7862/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
