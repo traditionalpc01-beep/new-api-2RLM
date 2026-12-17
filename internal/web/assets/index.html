@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request Audit</title>
+<style>
+:root{color-scheme:dark;font:14px/1.6 system-ui,sans-serif;background:#10141c;color:#e8edf5}
+body{margin:0;padding:32px;max-width:1100px;margin:auto}h1{font-size:24px;margin:0 0 8px}
+p{color:#9ba8ba}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+input,select,button{background:#1c2532;border:1px solid #354255;color:inherit;border-radius:8px;padding:9px 12px}
+button{cursor:pointer;background:#315c9b;border-color:#4776b8}button:hover{filter:brightness(1.15)}
+table{width:100%;border-collapse:collapse;background:#171e29;border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #2a3442;vertical-align:top}
+th{color:#9eacc0;font-weight:600}code{overflow-wrap:anywhere;color:#b6d2ff}
+.status{color:#78d6a1}
+</style>
+</head>
+<body>
+<h1>Request Audit</h1>
+<p>New API 插件事件审计。管理接口使用 Bearer Admin Token；插件上报由独立 Plugin Token 认证。</p>
+<div class="toolbar">
+<select id="type"><option value="">全部事件</option><option>ingress</option><option>request</option><option>outbound</option><option>egress</option><option>reply</option><option>report</option></select>
+<input id="q" placeholder="搜索模型、请求 ID、用户">
+<button id="refresh">刷新事件</button>
+<input id="token" type="password" placeholder="Admin Token" style="min-width:240px">
+</div>
+<p id="status">等待加载</p>
+<table><thead><tr><th>接收时间</th><th>事件类型</th><th>Request ID</th><th>模型</th><th>用户 / Token</th><th>事件 ID</th></tr></thead><tbody id="rows"><tr><td colspan="6">请输入 Admin Token 后刷新。</td></tr></tbody></table>
+<script>
+const $=id=>document.getElementById(id);
+async function load(){
+ const token=$('token').value.trim();if(!token){$('status').textContent='请先输入 Admin Token';return}
+ $('status').textContent='正在加载…';
+ const params=new URLSearchParams();if($('type').value)params.set('type',$('type').value);if($('q').value.trim())params.set('q',$('q').value.trim());
+ try{
+  const res=await fetch('/api/events?'+params,{headers:{Authorization:'Bearer '+token}});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||res.statusText);
+  $('rows').innerHTML='';
+  for(const e of data.events||[]){
+   const tr=document.createElement('tr');
+   for(const value of [e.receivedAt||'',e.type||'',e.requestId||'',e.model||'',[e.username,e.tokenName].filter(Boolean).join(' / '),e.id||'']){
+    const td=document.createElement('td');td.textContent=value;tr.appendChild(td);
+   }
+   $('rows').appendChild(tr);
+  }
+  if(!data.events?.length)$('rows').innerHTML='<tr><td colspan="6">暂无事件</td></tr>';
+  $('status').textContent='已加载 '+data.count+' 条事件';
+ }catch(e){$('status').textContent='加载失败：'+e.message}
+}
+$('refresh').addEventListener('click',load);
+$('type').addEventListener('change',load);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')load()});
+</script>
+</body>
+</html>
