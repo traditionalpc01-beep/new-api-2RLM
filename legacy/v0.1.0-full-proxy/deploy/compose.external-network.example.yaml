@@ -1,0 +1,9 @@
+services:
+  request-audit:
+    networks:
+      - default
+      - newapi_gateway
+networks:
+  newapi_gateway:
+    external: true
+    name: ${NEWAPI_DOCKER_NETWORK:-new-api_default}
