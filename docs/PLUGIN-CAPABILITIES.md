@@ -24,4 +24,4 @@
 
 ## Legacy
 
-The 0.1.0 transparent recorder remains in the generated local project bundle as legacy/v0.1.0-full-proxy/. It has not yet been uploaded as source files to this repository.
+The complete 0.1.0 transparent recorder source is archived in legacy/v0.1.0-full-proxy/ (cmd/server, internal/capture, internal/store, internal/web, the tests and the deployment examples). It is a historical snapshot that is no longer maintained; the plugin-first implementation at the repository root is the current version.
